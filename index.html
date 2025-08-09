@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔢 Numbers 1–100</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif !important;
+    }
+    body {
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 800px;
+      padding: 30px;
+      text-align: center;
+      color: #333;
+    }
+    h1 {
+      color: #ff4081;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 30px;
+    }
+    #stage {
+      font-size: 18px;
+      color: #4caf50;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    #progress {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+    #number-box {
+      width: 200px;
+      height: 200px;
+      margin: 30px auto;
+      background: #ffecb3;
+      border: 4px solid #ffc107;
+      border-radius: 20px;
+      font-size: 70px;
+      font-weight: bold;
+      color: #d84315;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    #options-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .option-btn {
+      padding: 14px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #f8f9fa;
+      color: #333;
+    }
+    .option-btn:hover {
+      background: #e8f4fd;
+      border-color: #9ec5ff;
+    }
+    .correct {
+      background: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+    .incorrect {
+      background: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+    #result {
+      font-size: 20px;
+      margin: 20px 0;
+      min-height: 50px;
+      font-weight: bold;
+    }
+    button.main-btn {
+      padding: 12px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button.start-btn {
+      background: #ff4081;
+      color: white;
+    }
+    button.next-btn {
+      background: #4caf50;
+      color: white;
+    }
+    button.continue-btn {
+      background: #007bff;
+      color: white;
+    }
+    button.restart-btn {
+      background: #673ab7;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔢 Numbers 1–100</h1>
+    <p class="subtitle">Learn numbers in English!</p>
+
+    <div id="stage">Stage 1: Cardinal Numbers</div>
+    <div id="progress">Now: 1–10</div>
+
+    <div id="number-box">1</div>
+
+    <div id="options-container"></div>
+
+    <div id="result"></div>
+
+    <button id="start-btn" class="main-btn start-btn">Start</button>
+  </div>
+
+  <script>
+    const words = [
+      "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+      "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+      "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty",
+      "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty",
+      "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine", "fifty",
+      "fifty-one", "fifty-two", "fifty-three", "fifty-four", "fifty-five", "fifty-six", "fifty-seven", "fifty-eight", "fifty-nine", "sixty",
+      "sixty-one", "sixty-two", "sixty-three", "sixty-four", "sixty-five", "sixty-six", "sixty-seven", "sixty-eight", "sixty-nine", "seventy",
+      "seventy-one", "seventy-two", "seventy-three", "seventy-four", "seventy-five", "seventy-six", "seventy-seven", "seventy-eight", "seventy-nine", "eighty",
+      "eighty-one", "eighty-two", "eighty-three", "eighty-four", "eighty-five", "eighty-six", "eighty-seven", "eighty-eight", "eighty-nine", "ninety",
+      "ninety-one", "ninety-two", "ninety-three", "ninety-four", "ninety-five", "ninety-six", "ninety-seven", "ninety-eight", "ninety-nine", "one hundred"
+    ];
+    const ordinals = [
+      "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+      "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth",
+      "twenty-first", "twenty-second", "twenty-third", "twenty-fourth", "twenty-fifth", "twenty-sixth", "twenty-seventh", "twenty-eighth", "twenty-ninth", "thirtieth",
+      "thirty-first", "thirty-second", "thirty-third", "thirty-fourth", "thirty-fifth", "thirty-sixth", "thirty-seventh", "thirty-eighth", "thirty-ninth", "fortieth",
+      "forty-first", "forty-second", "forty-third", "forty-fourth", "forty-fifth", "forty-sixth", "forty-seventh", "forty-eighth", "forty-ninth", "fiftieth",
+      "fifty-first", "fifty-second", "fifty-third", "fifty-fourth", "fifty-fifth", "fifty-sixth", "fifty-seventh", "fifty-eighth", "fifty-ninth", "sixtieth",
+      "sixty-first", "sixty-second", "sixty-third", "sixty-fourth", "sixty-fifth", "sixty-sixth", "sixty-seventh", "sixty-eighth", "sixty-ninth", "seventieth",
+      "seventy-first", "seventy-second", "seventy-third", "seventy-fourth", "seventy-fifth", "seventy-sixth", "seventy-seventh", "seventy-eighth", "seventy-ninth", "eightieth",
+      "eighty-first", "eighty-second", "eighty-third", "eighty-fourth", "eighty-fifth", "eighty-sixth", "eighty-seventh", "eighty-eighth", "eighty-ninth", "ninetieth",
+      "ninety-first", "ninety-second", "ninety-third", "ninety-fourth", "ninety-fifth", "ninety-sixth", "ninety-seventh", "ninety-eighth", "ninety-ninth", "hundredth"
+    ];
+
+    let stage = 1, index = 0;
+
+    const box = document.getElementById("number-box");
+    const options = document.getElementById("options-container");
+    const result = document.getElementById("result");
+    const stageEl = document.getElementById("stage");
+    const progressEl = document.getElementById("progress");
+    const startBtn = document.getElementById("start-btn");
+
+    function updateProgress() {
+      const block = Math.floor(index / 10);
+      const start = block * 10 + 1;
+      const end = Math.min(start + 9, 100);
+      progressEl.textContent = `Now: ${start}–${end}`;
+    }
+
+    function show() {
+      updateProgress();
+      const list = stage === 1 ? words : ordinals;
+      const num = index + 1;
+      box.textContent = num;
+
+      const wrong = [];
+      while (wrong.length < 3) {
+        const r = Math.floor(Math.random() * 100);
+        if (r !== index && !wrong.includes(list[r])) wrong.push(list[r]);
+      }
+      const opts = [list[index], ...wrong].sort(() => Math.random() - 0.5);
+
+      options.innerHTML = "";
+      opts.forEach(word => {
+        const btn = document.createElement("button");
+        btn.textContent = word;
+        btn.classList.add("option-btn");
+        btn.addEventListener("click", () => check(word));
+        options.appendChild(btn);
+      });
+      result.innerHTML = "";
+    }
+
+    function check(selected) {
+      const list = stage === 1 ? words : ordinals;
+      const correct = list[index];
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) btn.classList.add("correct");
+        else if (btn.textContent === selected) btn.classList.add("incorrect");
+      });
+
+      result.innerHTML = selected === correct ?
+        "<span style='color: green;'>✅ Correct!</span>" :
+        `<span style='color: red;'>❌ No, it's <strong>${correct}</strong>.</span>`;
+
+      const next = document.createElement("button");
+      next.textContent = "Next ➡️";
+      next.classList.add("main-btn", "next-btn");
+      next.addEventListener("click", () => {
+        index++;
+        if (index >= 100) {
+          if (stage === 1) {
+            stage = 2; index = 0;
+            stageEl.textContent = "Stage 2: Ordinal Numbers";
+            result.innerHTML = "<p style='color: #007bff'>🎉 Now learn: first, second, third...</p>";
+            const cont = document.createElement("button");
+            cont.textContent = "Continue";
+            cont.classList.add("main-btn", "continue-btn");
+            cont.addEventListener("click", () => { result.innerHTML = ""; show(); });
+            options.innerHTML = ""; options.appendChild(cont);
+          } else {
+            finish();
+          }
+        } else {
+          show();
+        }
+      });
+      options.appendChild(next);
+    }
+
+    function finish() {
+      box.textContent = "💯";
+      stageEl.textContent = "You Did It!";
+      options.innerHTML = "";
+      result.innerHTML = `
+        <p style="font-size:22px"><strong>🎉 Amazing! You learned 200 words!</strong></p>
+        <p>one to one hundred, first to hundredth!</p>
+      `;
+      const restart = document.createElement("button");
+      restart.textContent = "Again 🔄";
+      restart.classList.add("main-btn", "restart-btn");
+      restart.addEventListener("click", restartGame);
+      result.appendChild(restart);
+    }
+
+    function restartGame() {
+      stage = 1; index = 0;
+      stageEl.textContent = "Stage 1: Cardinal Numbers";
+      result.innerHTML = ""; options.innerHTML = "";
+      show();
+    }
+
+    startBtn.addEventListener("click", () => { startBtn.style.display = "none"; show(); });
+  </script>
+</body>
+</html>
